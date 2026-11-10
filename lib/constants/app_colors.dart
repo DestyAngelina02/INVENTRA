@@ -49,3 +49,4 @@ class AppColors {
   static const Color neutral = Color(0xFF64748B);
   static const Color neutralBg = Color(0xFFF8FAFC);
 }
+

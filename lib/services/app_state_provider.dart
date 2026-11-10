@@ -295,3 +295,4 @@ class AppStateProvider extends ChangeNotifier {
         .length;
   }
 }
+

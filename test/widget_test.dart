@@ -28,9 +28,9 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 
-    // Now on MainNavigationScreen Home tab
-    expect(find.text('Temukan dan Pinjam\nInventaris dengan Mudah'), findsOneWidget);
-    expect(find.text('Katalog Inventaris'), findsNothing); // It's on home tab
-    expect(find.text('Daftar Barang Terbaru'), findsOneWidget);
+    // Now on MainNavigationScreen Home tab with updated iLab + Mobile layout
+    expect(find.text('Ketersediaan Aset Kampus'), findsOneWidget);
+    expect(find.text('Menu Utama'), findsOneWidget);
+    expect(find.text('Aset Inventaris Terbaru'), findsOneWidget);
   });
 }

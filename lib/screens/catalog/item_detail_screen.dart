@@ -4,7 +4,7 @@ import '../../constants/app_colors.dart';
 import '../../models/inventory_item.dart';
 import '../../services/app_state_provider.dart';
 import '../../widgets/status_badge.dart';
-import '../../widgets/item_visual_placeholder.dart';
+import '../../widgets/item_image_widget.dart';
 import '../../widgets/custom_button.dart';
 import 'loan_request_screen.dart';
 
@@ -54,25 +54,40 @@ class ItemDetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Hero Visual Banner
+                  // Hero Visual Banner with Real Photo
                   Container(
                     width: double.infinity,
-                    height: 200,
+                    height: 210,
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: AppColors.borderLight),
                     ),
                     child: Stack(
-                      alignment: Alignment.center,
                       children: [
-                        Hero(
-                          tag: 'item_img_${liveItem.id}',
-                          child: ItemVisualPlaceholder(
+                        Positioned.fill(
+                          child: ItemImageWidget(
+                            imageUrl: liveItem.imageUrl,
                             category: liveItem.category,
                             itemName: liveItem.name,
-                            size: 140,
                             borderRadius: 16,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        // Dark gradient overlay for readability of badges
+                        Positioned.fill(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.black.withValues(alpha: 0.15),
+                                  Colors.black.withValues(alpha: 0.45),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                         Positioned(

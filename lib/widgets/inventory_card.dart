@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 import '../models/inventory_item.dart';
 import 'status_badge.dart';
-import 'item_visual_placeholder.dart';
+import 'item_image_widget.dart';
 
 class InventoryCard extends StatelessWidget {
   final InventoryItem item;
@@ -43,11 +43,13 @@ class InventoryCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Item Visual Thumbnail
-                ItemVisualPlaceholder(
+                // Item Photo / Visual Thumbnail
+                ItemImageWidget(
+                  imageUrl: item.imageUrl,
                   category: item.category,
                   itemName: item.name,
-                  size: 82,
+                  width: 82,
+                  height: 82,
                   borderRadius: 10,
                 ),
                 const SizedBox(width: 14),

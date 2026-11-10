@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
 import '../../services/app_state_provider.dart';
-import '../../widgets/item_visual_placeholder.dart';
+import '../../widgets/item_image_widget.dart';
 import '../catalog/item_detail_screen.dart';
 
 class AdminVerificationScreen extends StatelessWidget {
@@ -34,11 +34,13 @@ class AdminVerificationScreen extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ItemVisualPlaceholder(
+                ItemImageWidget(
+                  imageUrl: item.imageUrl,
                   category: item.category,
                   itemName: item.name,
-                  size: 64,
-                  borderRadius: 8,
+                  width: 68,
+                  height: 68,
+                  borderRadius: 10,
                 ),
                 const SizedBox(width: 12),
                 Expanded(

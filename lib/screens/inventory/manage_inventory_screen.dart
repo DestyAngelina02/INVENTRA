@@ -236,3 +236,4 @@ class ManageInventoryScreen extends StatelessWidget {
     );
   }
 }
+

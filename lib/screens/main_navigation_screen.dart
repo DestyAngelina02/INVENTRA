@@ -54,7 +54,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
     final currentScreens = isAdmin ? adminScreens : userScreens;
 
-    // Ensure valid index if switched from 5-item tabs
     if (_currentIndex >= currentScreens.length) {
       _currentIndex = 0;
     }
@@ -70,8 +69,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
+              blurRadius: 12,
+              offset: const Offset(0, -3),
             ),
           ],
         ),
@@ -80,62 +79,62 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           onTap: _onTabTapped,
           backgroundColor: Colors.white,
           selectedItemColor: AppColors.primaryNavy,
-          unselectedItemColor: AppColors.textMuted,
-          selectedFontSize: 11.5,
-          unselectedFontSize: 11,
+          unselectedItemColor: const Color(0xFF94A3B8),
+          selectedFontSize: 11,
+          unselectedFontSize: 10.5,
           type: BottomNavigationBarType.fixed,
           items: isAdmin
               ? [
-                  const BottomNavigationBarItem(
-                    icon: Icon(Icons.dashboard_outlined),
-                    activeIcon: Icon(Icons.dashboard),
+                  BottomNavigationBarItem(
+                    icon: _buildNavIcon(Icons.dashboard_outlined, false),
+                    activeIcon: _buildNavIcon(Icons.dashboard_rounded, true),
                     label: 'Dashboard',
                   ),
-                  const BottomNavigationBarItem(
-                    icon: Icon(Icons.grid_view_outlined),
-                    activeIcon: Icon(Icons.grid_view),
+                  BottomNavigationBarItem(
+                    icon: _buildNavIcon(Icons.search_rounded, false),
+                    activeIcon: _buildNavIcon(Icons.search_rounded, true),
                     label: 'Katalog',
                   ),
                   BottomNavigationBarItem(
-                    icon: _buildBadgeIcon(Icons.swap_horiz_outlined, pendingCount),
-                    activeIcon: _buildBadgeIcon(Icons.swap_horiz, pendingCount),
+                    icon: _buildCenterFloatingIcon(Icons.swap_horiz_rounded, pendingCount, false),
+                    activeIcon: _buildCenterFloatingIcon(Icons.swap_horiz_rounded, pendingCount, true),
                     label: 'Transaksi',
                   ),
-                  const BottomNavigationBarItem(
-                    icon: Icon(Icons.manage_accounts_outlined),
-                    activeIcon: Icon(Icons.manage_accounts),
+                  BottomNavigationBarItem(
+                    icon: _buildNavIcon(Icons.manage_accounts_outlined, false),
+                    activeIcon: _buildNavIcon(Icons.manage_accounts_rounded, true),
                     label: 'Pengguna',
                   ),
-                  const BottomNavigationBarItem(
-                    icon: Icon(Icons.person_outline),
-                    activeIcon: Icon(Icons.person),
+                  BottomNavigationBarItem(
+                    icon: _buildNavIcon(Icons.person_outline_rounded, false),
+                    activeIcon: _buildNavIcon(Icons.person_rounded, true),
                     label: 'Profil',
                   ),
                 ]
               : [
-                  const BottomNavigationBarItem(
-                    icon: Icon(Icons.home_outlined),
-                    activeIcon: Icon(Icons.home),
+                  BottomNavigationBarItem(
+                    icon: _buildNavIcon(Icons.home_outlined, false),
+                    activeIcon: _buildNavIcon(Icons.home_filled, true),
                     label: 'Beranda',
                   ),
-                  const BottomNavigationBarItem(
-                    icon: Icon(Icons.grid_view_outlined),
-                    activeIcon: Icon(Icons.grid_view),
+                  BottomNavigationBarItem(
+                    icon: _buildNavIcon(Icons.search_rounded, false),
+                    activeIcon: _buildNavIcon(Icons.search_rounded, true),
                     label: 'Katalog',
                   ),
                   BottomNavigationBarItem(
-                    icon: _buildBadgeIcon(Icons.inventory_outlined, pendingCount),
-                    activeIcon: _buildBadgeIcon(Icons.inventory_2, pendingCount),
-                    label: 'Peminjaman',
+                    icon: _buildCenterFloatingIcon(Icons.inventory_2_rounded, pendingCount, false),
+                    activeIcon: _buildCenterFloatingIcon(Icons.inventory_2_rounded, pendingCount, true),
+                    label: 'Pinjam',
                   ),
-                  const BottomNavigationBarItem(
-                    icon: Icon(Icons.history_outlined),
-                    activeIcon: Icon(Icons.history),
+                  BottomNavigationBarItem(
+                    icon: _buildNavIcon(Icons.history_outlined, false),
+                    activeIcon: _buildNavIcon(Icons.history_rounded, true),
                     label: 'Riwayat',
                   ),
-                  const BottomNavigationBarItem(
-                    icon: Icon(Icons.person_outline),
-                    activeIcon: Icon(Icons.person),
+                  BottomNavigationBarItem(
+                    icon: _buildNavIcon(Icons.person_outline_rounded, false),
+                    activeIcon: _buildNavIcon(Icons.person_rounded, true),
                     label: 'Profil',
                   ),
                 ],
@@ -144,40 +143,66 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
-  Widget _buildBadgeIcon(IconData icon, int count) {
-    if (count <= 0) {
-      return Icon(icon);
-    }
-
-    return Stack(
-      clipBehavior: Clip.none,
+  Widget _buildNavIcon(IconData icon, bool isSelected) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon),
-        Positioned(
-          right: -6,
-          top: -4,
-          child: Container(
-            padding: const EdgeInsets.all(3),
+        Icon(icon, size: 23, color: isSelected ? AppColors.primaryNavy : const Color(0xFF94A3B8)),
+        const SizedBox(height: 3),
+        if (isSelected)
+          Container(
+            width: 4.5,
+            height: 4.5,
             decoration: const BoxDecoration(
-              color: AppColors.danger,
+              color: AppColors.primaryNavy,
               shape: BoxShape.circle,
             ),
-            constraints: const BoxConstraints(
-              minWidth: 15,
-              minHeight: 15,
-            ),
-            child: Text(
-              '$count',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 9,
-                fontWeight: FontWeight.bold,
+          )
+        else
+          const SizedBox(height: 4.5),
+      ],
+    );
+  }
+
+  Widget _buildCenterFloatingIcon(IconData icon, int count, bool isSelected) {
+    return Container(
+      width: 42,
+      height: 42,
+      margin: const EdgeInsets.only(bottom: 2),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
+        ),
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF2563EB).withValues(alpha: isSelected ? 0.45 : 0.25),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Icon(icon, color: Colors.white, size: 22),
+          if (count > 0)
+            Positioned(
+              top: 5,
+              right: 5,
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFEF4444),
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
