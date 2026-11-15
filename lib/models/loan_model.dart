@@ -1,3 +1,25 @@
+enum PaymentStatus {
+  gratis,
+  menungguPembayaran,
+  sudahDibayar,
+  dikembalikan,
+}
+
+extension PaymentStatusExtension on PaymentStatus {
+  String get label {
+    switch (this) {
+      case PaymentStatus.gratis:
+        return 'Gratis';
+      case PaymentStatus.menungguPembayaran:
+        return 'Belum Dibayar';
+      case PaymentStatus.sudahDibayar:
+        return 'Sudah Dibayar';
+      case PaymentStatus.dikembalikan:
+        return 'Dana Dikembalikan';
+    }
+  }
+}
+
 enum LoanStatus {
   menungguPersetujuan,
   disetujui,
@@ -67,6 +89,12 @@ class LoanModel {
   final DateTime createdAt;
   final DateTime? approvedAt;
   final DateTime? returnedAt;
+  // Harga & Pembayaran
+  final double rentalPricePerDay;
+  final double totalCost;
+  final PaymentStatus paymentStatus;
+  final String? paymentMethod;
+  final DateTime? paidAt;
 
   const LoanModel({
     required this.id,
@@ -92,6 +120,11 @@ class LoanModel {
     required this.createdAt,
     this.approvedAt,
     this.returnedAt,
+    this.rentalPricePerDay = 0,
+    this.totalCost = 0,
+    this.paymentStatus = PaymentStatus.gratis,
+    this.paymentMethod,
+    this.paidAt,
   });
 
   LoanModel copyWith({
@@ -118,6 +151,11 @@ class LoanModel {
     DateTime? createdAt,
     DateTime? approvedAt,
     DateTime? returnedAt,
+    double? rentalPricePerDay,
+    double? totalCost,
+    PaymentStatus? paymentStatus,
+    String? paymentMethod,
+    DateTime? paidAt,
   }) {
     return LoanModel(
       id: id ?? this.id,
@@ -143,6 +181,11 @@ class LoanModel {
       createdAt: createdAt ?? this.createdAt,
       approvedAt: approvedAt ?? this.approvedAt,
       returnedAt: returnedAt ?? this.returnedAt,
+      rentalPricePerDay: rentalPricePerDay ?? this.rentalPricePerDay,
+      totalCost: totalCost ?? this.totalCost,
+      paymentStatus: paymentStatus ?? this.paymentStatus,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      paidAt: paidAt ?? this.paidAt,
     );
   }
 }

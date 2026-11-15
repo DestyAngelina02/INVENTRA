@@ -69,6 +69,7 @@ class DummyData {
       imageUrl: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=600&auto=format&fit=crop&q=80',
       isVerified: true,
       createdAt: DateTime.now().subtract(const Duration(days: 30)),
+      rentalPricePerDay: 0,
     ),
     InventoryItem(
       id: 'item_02',
@@ -86,6 +87,7 @@ class DummyData {
       imageUrl: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=600&auto=format&fit=crop&q=80',
       isVerified: true,
       createdAt: DateTime.now().subtract(const Duration(days: 25)),
+      rentalPricePerDay: 0,
     ),
     InventoryItem(
       id: 'item_03',
@@ -103,6 +105,7 @@ class DummyData {
       imageUrl: 'https://images.unsplash.com/photo-1545454675-3531b543be5d?w=600&auto=format&fit=crop&q=80',
       isVerified: true,
       createdAt: DateTime.now().subtract(const Duration(days: 20)),
+      rentalPricePerDay: 25000,
     ),
     InventoryItem(
       id: 'item_04',
@@ -120,6 +123,7 @@ class DummyData {
       imageUrl: 'https://images.unsplash.com/photo-1508614589041-895b88991e3e?w=600&auto=format&fit=crop&q=80',
       isVerified: true,
       createdAt: DateTime.now().subtract(const Duration(days: 15)),
+      rentalPricePerDay: 50000,
     ),
     InventoryItem(
       id: 'item_05',
@@ -137,6 +141,7 @@ class DummyData {
       imageUrl: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=600&auto=format&fit=crop&q=80',
       isVerified: true,
       createdAt: DateTime.now().subtract(const Duration(days: 12)),
+      rentalPricePerDay: 15000,
     ),
     InventoryItem(
       id: 'item_06',
@@ -154,6 +159,7 @@ class DummyData {
       imageUrl: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600&auto=format&fit=crop&q=80',
       isVerified: true,
       createdAt: DateTime.now().subtract(const Duration(days: 10)),
+      rentalPricePerDay: 35000,
     ),
     InventoryItem(
       id: 'item_07',
@@ -282,8 +288,11 @@ class DummyData {
       notes: 'Pengambilan dijadwalkan pukul 09.00 WIB di Ruang Lab Multimedia MI.',
       status: LoanStatus.menungguPersetujuan,
       createdAt: DateTime.now().subtract(const Duration(hours: 3)),
+      rentalPricePerDay: 0,
+      totalCost: 0,
+      paymentStatus: PaymentStatus.gratis,
     ),
-    // An active loan: Sound System borrowed by UKM Pramuka (Sedang Dipinjam)
+    // An active loan: Sound System borrowed by UKM Pramuka (Sedang Dipinjam) with fee
     LoanModel(
       id: 'loan_sample_02',
       itemId: 'item_03',
@@ -304,8 +313,11 @@ class DummyData {
       status: LoanStatus.sedangDipinjam,
       createdAt: DateTime.now().subtract(const Duration(days: 3)),
       approvedAt: DateTime.now().subtract(const Duration(days: 2)),
+      rentalPricePerDay: 25000,
+      totalCost: 75000,
+      paymentStatus: PaymentStatus.menungguPembayaran,
     ),
-    // A loan waiting return confirmation
+    // A loan waiting return confirmation (Paid)
     LoanModel(
       id: 'loan_sample_03',
       itemId: 'item_05',
@@ -327,6 +339,11 @@ class DummyData {
       status: LoanStatus.menungguKonfirmasiPengembalian,
       createdAt: DateTime.now().subtract(const Duration(days: 5)),
       approvedAt: DateTime.now().subtract(const Duration(days: 4)),
+      rentalPricePerDay: 15000,
+      totalCost: 60000,
+      paymentStatus: PaymentStatus.sudahDibayar,
+      paymentMethod: 'QRIS',
+      paidAt: DateTime.now().subtract(const Duration(days: 4)),
     ),
     // A finished loan
     LoanModel(
@@ -351,6 +368,9 @@ class DummyData {
       createdAt: DateTime.now().subtract(const Duration(days: 12)),
       approvedAt: DateTime.now().subtract(const Duration(days: 10)),
       returnedAt: DateTime.now().subtract(const Duration(days: 7)),
+      rentalPricePerDay: 0,
+      totalCost: 0,
+      paymentStatus: PaymentStatus.gratis,
     ),
   ];
 }

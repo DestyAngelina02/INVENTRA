@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 import '../../constants/app_colors.dart';
 import '../../models/inventory_item.dart';
 import '../../services/app_state_provider.dart';
@@ -7,6 +8,7 @@ import '../../widgets/status_badge.dart';
 import '../../widgets/item_image_widget.dart';
 import '../../widgets/custom_button.dart';
 import 'loan_request_screen.dart';
+import '../inventory/add_edit_item_screen.dart';
 
 class ItemDetailScreen extends StatelessWidget {
   final InventoryItem item;
@@ -25,6 +27,7 @@ class ItemDetailScreen extends StatelessWidget {
     final currentUser = appState.currentUser;
     final isOwner = currentUser != null &&
         currentUser.unitName.toLowerCase() == liveItem.ownerName.toLowerCase();
+    final canManage = isOwner || appState.isAdmin;
     final canBorrow = liveItem.availableStock > 0;
 
     return Scaffold(
@@ -32,6 +35,24 @@ class ItemDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Detail Inventaris'),
         actions: [
+          if (canManage) ...[
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: 'Ubah Data Barang',
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => AddEditItemScreen(itemToEdit: liveItem),
+                  ),
+                );
+              },
+            ),
+            IconButton(
+              icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+              tooltip: 'Hapus Barang',
+              onPressed: () => _confirmDelete(context, appState, liveItem),
+            ),
+          ],
           IconButton(
             icon: const Icon(Icons.share_outlined),
             tooltip: 'Bagikan',
@@ -177,6 +198,56 @@ class ItemDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 18),
 
+                  // Harga Pinjaman
+                  Builder(builder: (context) {
+                    final formatter = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+                    final isFree = liveItem.rentalPricePerDay <= 0;
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: isFree ? const Color(0xFFDCFCE7) : AppColors.warningBg,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: isFree ? AppColors.successBorder : AppColors.warningBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            isFree ? Icons.volunteer_activism_outlined : Icons.payments_outlined,
+                            size: 20,
+                            color: isFree ? AppColors.success : AppColors.warning,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  isFree ? 'Peminjaman Gratis' : 'Harga Peminjaman',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: isFree ? AppColors.success : const Color(0xFF92400E),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                if (!isFree) ...[
+                                  Text(
+                                    '${formatter.format(liveItem.rentalPricePerDay)} / unit / hari',
+                                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primaryNavy),
+                                  ),
+                                  const Text(
+                                    'Total biaya dihitung otomatis saat pengajuan',
+                                    style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 18),
+
                   // Info Card: Pemilik & Lokasi Penyimpanan
                   Container(
                     padding: const EdgeInsets.all(16),
@@ -306,28 +377,42 @@ class ItemDetailScreen extends StatelessWidget {
             ),
             child: SafeArea(
               top: false,
-              child: isOwner
-                  ? Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceMuted,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.info_outline, size: 18, color: AppColors.primaryNavy),
-                          SizedBox(width: 8),
-                          Text(
-                            'Barang ini adalah aset unit/prodi Anda.',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.primaryNavy,
+              child: canManage
+                  ? Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => AddEditItemScreen(itemToEdit: liveItem),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.edit_outlined, size: 18),
+                            label: const Text('Ubah Barang', style: TextStyle(fontWeight: FontWeight.w700)),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              foregroundColor: AppColors.primaryNavy,
+                              side: const BorderSide(color: AppColors.primaryNavy),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () => _confirmDelete(context, appState, liveItem),
+                            icon: const Icon(Icons.delete_outline, size: 18, color: Colors.white),
+                            label: const Text('Hapus', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.danger,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            ),
+                          ),
+                        ),
+                      ],
                     )
                   : CustomButton(
                       text: canBorrow ? 'Ajukan Peminjaman' : 'Stok Sedang Habis Dipinjam',
@@ -344,6 +429,41 @@ class ItemDetailScreen extends StatelessWidget {
                           : null,
                     ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDelete(BuildContext context, AppStateProvider appState, InventoryItem item) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Hapus Inventaris?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+        content: Text(
+          'Apakah Anda yakin ingin menghapus "${item.name}" dari katalog inventaris? Tindakan ini tidak dapat dibatalkan.',
+          style: const TextStyle(fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              appState.deleteInventoryItem(item.id);
+              Navigator.pop(ctx);
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Barang berhasil dihapus.'),
+                  backgroundColor: AppColors.danger,
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
+            child: const Text('Hapus', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),

@@ -6,6 +6,7 @@ import '../../models/loan_model.dart';
 import '../../services/app_state_provider.dart';
 import '../../widgets/status_badge.dart';
 import '../../widgets/empty_state.dart';
+import 'payment_screen.dart';
 
 class LoanHistoryScreen extends StatefulWidget {
   const LoanHistoryScreen({super.key});
@@ -16,6 +17,40 @@ class LoanHistoryScreen extends StatefulWidget {
 
 class _LoanHistoryScreenState extends State<LoanHistoryScreen> {
   String _selectedStatusFilter = 'Semua';
+
+  void _confirmCancelLoan(BuildContext context, AppStateProvider appState, LoanModel loan) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Batalkan Pengajuan?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+        content: Text(
+          'Apakah Anda yakin ingin membatalkan pengajuan peminjaman "${loan.itemName}"? Stok barang akan segera dipulihkan.',
+          style: const TextStyle(fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Kembali'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              appState.deleteLoan(loan.id);
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Pengajuan peminjaman berhasil dibatalkan.'),
+                  backgroundColor: AppColors.danger,
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
+            child: const Text('Batalkan', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
 
   void _showReturnDialog(BuildContext context, AppStateProvider appState, LoanModel loan) {
     final notesController = TextEditingController();
@@ -358,12 +393,117 @@ class _LoanHistoryScreenState extends State<LoanHistoryScreen> {
             ),
           ],
 
+          // ── BIAYA & STATUS PEMBAYARAN ──────────────────────────────
+          if (loan.totalCost > 0) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: loan.paymentStatus == PaymentStatus.sudahDibayar
+                    ? const Color(0xFFDCFCE7)
+                    : AppColors.warningBg,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: loan.paymentStatus == PaymentStatus.sudahDibayar
+                      ? AppColors.successBorder
+                      : AppColors.warningBorder,
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        loan.paymentStatus == PaymentStatus.sudahDibayar
+                            ? Icons.check_circle
+                            : Icons.payments_outlined,
+                        size: 15,
+                        color: loan.paymentStatus == PaymentStatus.sudahDibayar
+                            ? AppColors.success
+                            : AppColors.warning,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        loan.paymentStatus.label,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: loan.paymentStatus == PaymentStatus.sudahDibayar
+                              ? AppColors.success
+                              : const Color(0xFF92400E),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0)
+                        .format(loan.totalCost),
+                    style: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.primaryNavy),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
           const SizedBox(height: 12),
 
           // Actions
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
+              // Batalkan pengajuan if masih menunggu persetujuan
+              if (loan.status == LoanStatus.menungguPersetujuan) ...[
+                OutlinedButton.icon(
+                  onPressed: () => _confirmCancelLoan(context, appState, loan),
+                  icon: const Icon(Icons.cancel_outlined, size: 15, color: AppColors.danger),
+                  label: const Text('Batalkan Pengajuan', style: TextStyle(fontSize: 12, color: AppColors.danger)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.danger,
+                    side: const BorderSide(color: AppColors.dangerBorder),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+
+              // Bayar button jika ada biaya & belum dibayar
+              if (loan.totalCost > 0 && loan.paymentStatus == PaymentStatus.menungguPembayaran) ...[
+                ElevatedButton.icon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (ctx) => PaymentScreen(loan: loan)),
+                  ),
+                  icon: const Icon(Icons.payment, size: 15, color: Colors.white),
+                  label: const Text('Bayar', style: TextStyle(fontSize: 12, color: Colors.white)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.warning,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+
+              // Lihat bukti bayar jika sudah dibayar
+              if (loan.paymentStatus == PaymentStatus.sudahDibayar) ...[
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (ctx) => PaymentScreen(loan: loan)),
+                  ),
+                  icon: const Icon(Icons.receipt_long_outlined, size: 14),
+                  label: const Text('Bukti Bayar', style: TextStyle(fontSize: 12)),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+
               // Ticket / QR Button if Disetujui or Sedang Dipinjam
               if (loan.status == LoanStatus.disetujui || loan.status == LoanStatus.sedangDipinjam) ...[
                 OutlinedButton.icon(

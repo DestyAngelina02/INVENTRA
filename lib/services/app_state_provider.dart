@@ -94,6 +94,62 @@ class AppStateProvider extends ChangeNotifier {
     }
   }
 
+  void updateUser(UserModel updated) {
+    final index = _users.indexWhere((u) => u.id == updated.id);
+    if (index != -1) {
+      _users[index] = updated;
+      // If editing the currently logged-in user, sync it
+      if (_currentUser?.id == updated.id) {
+        _currentUser = updated;
+      }
+      notifyListeners();
+    }
+  }
+
+  void deleteUser(String userId) {
+    _users.removeWhere((u) => u.id == userId);
+    notifyListeners();
+  }
+
+  void updateCurrentUser({
+    String? name,
+    String? phone,
+    String? email,
+  }) {
+    if (_currentUser == null) return;
+    _currentUser = _currentUser!.copyWith(
+      name: name,
+      phone: phone,
+      email: email,
+    );
+    final index = _users.indexWhere((u) => u.id == _currentUser!.id);
+    if (index != -1) {
+      _users[index] = _currentUser!;
+    }
+    notifyListeners();
+  }
+
+  void deleteLoan(String loanId) {
+    final loan = _loans.firstWhere(
+      (l) => l.id == loanId,
+      orElse: () => _loans.first,
+    );
+    // Restore stock if loan was active
+    if (loan.status == LoanStatus.menungguPersetujuan ||
+        loan.status == LoanStatus.disetujui ||
+        loan.status == LoanStatus.sedangDipinjam) {
+      final itemIndex = _items.indexWhere((it) => it.id == loan.itemId);
+      if (itemIndex != -1) {
+        final item = _items[itemIndex];
+        _items[itemIndex] = item.copyWith(
+          availableStock: (item.availableStock + loan.quantity).clamp(0, item.totalStock),
+        );
+      }
+    }
+    _loans.removeWhere((l) => l.id == loanId);
+    notifyListeners();
+  }
+
   // --- Inventory Item Management ---
   void addInventoryItem(InventoryItem item) {
     _items.insert(0, item);
@@ -144,6 +200,11 @@ class AppStateProvider extends ChangeNotifier {
     if (itemIndex == -1 || _currentUser == null) return;
 
     final item = _items[itemIndex];
+    final days = endDate.difference(startDate).inDays.clamp(1, 365);
+    final totalCost = item.rentalPricePerDay * quantity * days;
+    final paymentStatus = totalCost > 0
+        ? PaymentStatus.menungguPembayaran
+        : PaymentStatus.gratis;
 
     final newLoan = LoanModel(
       id: 'loan_${DateTime.now().millisecondsSinceEpoch}',
@@ -165,6 +226,9 @@ class AppStateProvider extends ChangeNotifier {
       notes: notes,
       status: LoanStatus.menungguPersetujuan,
       createdAt: DateTime.now(),
+      rentalPricePerDay: item.rentalPricePerDay,
+      totalCost: totalCost,
+      paymentStatus: paymentStatus,
     );
 
     _loans.insert(0, newLoan);
@@ -174,6 +238,18 @@ class AppStateProvider extends ChangeNotifier {
     _items[itemIndex] = item.copyWith(availableStock: newAvailable);
 
     notifyListeners();
+  }
+
+  void processPayment(String loanId, String method) {
+    final index = _loans.indexWhere((l) => l.id == loanId);
+    if (index != -1) {
+      _loans[index] = _loans[index].copyWith(
+        paymentStatus: PaymentStatus.sudahDibayar,
+        paymentMethod: method,
+        paidAt: DateTime.now(),
+      );
+      notifyListeners();
+    }
   }
 
   void approveLoan(String loanId) {

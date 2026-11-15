@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
 import '../../models/user_model.dart';
 import '../../services/app_state_provider.dart';
+import 'admin_add_edit_user_screen.dart';
 
 class AdminUsersScreen extends StatefulWidget {
   const AdminUsersScreen({super.key});
@@ -19,6 +20,40 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _confirmDeleteUser(BuildContext context, AppStateProvider appState, UserModel user) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Hapus Pengguna?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+        content: Text(
+          'Apakah Anda yakin ingin menghapus akun "${user.name}" (${user.identifier}) dari sistem?',
+          style: const TextStyle(fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              appState.deleteUser(user.id);
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Pengguna berhasil dihapus.'),
+                  backgroundColor: AppColors.danger,
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
+            child: const Text('Hapus', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -46,6 +81,29 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Data Pengguna Polinela'),
+        actions: [
+          IconButton(
+            tooltip: 'Tambah Pengguna Baru',
+            icon: const Icon(Icons.person_add_alt_1_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const AdminAddEditUserScreen()),
+              );
+            },
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const AdminAddEditUserScreen()),
+          );
+        },
+        backgroundColor: AppColors.primaryNavy,
+        icon: const Icon(Icons.person_add, color: Colors.white),
+        label: const Text('Tambah Pengguna', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
       ),
       body: Column(
         children: [
@@ -188,23 +246,48 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      IconButton(
-                        icon: Icon(
-                          user.isActive ? Icons.toggle_on : Icons.toggle_off,
-                          size: 32,
-                          color: user.isActive ? AppColors.success : AppColors.textMuted,
-                        ),
-                        tooltip: user.isActive ? 'Nonaktifkan Akun' : 'Aktifkan Akun',
-                        onPressed: () {
-                          appState.toggleUserStatus(user.id);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Status akun ${user.name} berhasil diubah ke ${!user.isActive ? "Aktif" : "Nonaktif"}',
-                              ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.edit_outlined, size: 20, color: AppColors.primaryNavy),
+                            tooltip: 'Ubah Data Pengguna',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => AdminAddEditUserScreen(userToEdit: user),
+                                ),
+                              );
+                            },
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete_outline, size: 20, color: AppColors.danger),
+                            tooltip: 'Hapus Pengguna',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => _confirmDeleteUser(context, appState, user),
+                          ),
+                          IconButton(
+                            icon: Icon(
+                              user.isActive ? Icons.toggle_on : Icons.toggle_off,
+                              size: 28,
+                              color: user.isActive ? AppColors.success : AppColors.textMuted,
                             ),
-                          );
-                        },
+                            tooltip: user.isActive ? 'Nonaktifkan Akun' : 'Aktifkan Akun',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () {
+                              appState.toggleUserStatus(user.id);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Status akun ${user.name} berhasil diubah ke ${!user.isActive ? "Aktif" : "Nonaktif"}',
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
                       ),
                     ],
                   ),

@@ -33,6 +33,8 @@ class InventoryItem {
   final String imageUrl;
   final bool isVerified;
   final DateTime createdAt;
+  // Harga sewa per hari (0 = gratis)
+  final double rentalPricePerDay;
 
   const InventoryItem({
     required this.id,
@@ -50,6 +52,7 @@ class InventoryItem {
     required this.imageUrl,
     this.isVerified = true,
     required this.createdAt,
+    this.rentalPricePerDay = 0,
   });
 
   ItemStatus get status {
@@ -78,6 +81,7 @@ class InventoryItem {
     String? imageUrl,
     bool? isVerified,
     DateTime? createdAt,
+    double? rentalPricePerDay,
   }) {
     return InventoryItem(
       id: id ?? this.id,
@@ -95,6 +99,7 @@ class InventoryItem {
       imageUrl: imageUrl ?? this.imageUrl,
       isVerified: isVerified ?? this.isVerified,
       createdAt: createdAt ?? this.createdAt,
+      rentalPricePerDay: rentalPricePerDay ?? this.rentalPricePerDay,
     );
   }
 }

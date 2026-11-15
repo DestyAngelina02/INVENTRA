@@ -113,6 +113,30 @@ class InventoryCard extends StatelessWidget {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 6),
+
+                      // Price Tag (Gratis / Berbayar)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: item.rentalPricePerDay > 0
+                              ? const Color(0xFFFEF3C7)
+                              : const Color(0xFFDCFCE7),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          item.rentalPricePerDay > 0
+                              ? 'Rp ${item.rentalPricePerDay.toStringAsFixed(0)}/hari'
+                              : 'Pinjam Gratis',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: item.rentalPricePerDay > 0
+                                ? const Color(0xFF92400E)
+                                : AppColors.success,
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 8),
 
                       // Available count & Action row

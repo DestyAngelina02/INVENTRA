@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:inventra/services/app_state_provider.dart';
 import 'package:inventra/models/loan_model.dart';
 import 'package:inventra/models/user_model.dart';
+import 'package:inventra/models/inventory_item.dart';
 
 void main() {
   group('INVENTRA Polinela Loan & Inventory Workflow Test', () {
@@ -117,6 +118,90 @@ void main() {
       expect(provider.items.firstWhere((it) => it.id == 'item_01').isVerified, isFalse);
       provider.setItemVerification('item_01', true);
       expect(provider.items.firstWhere((it) => it.id == 'item_01').isVerified, isTrue);
+    });
+
+    test('CRUD Inventory: Item can be added, updated, and deleted', () {
+      final initialCount = provider.items.length;
+      final newItem = InventoryItem(
+        id: 'test_item_99',
+        name: 'Proyektor Mini Portable Test',
+        category: 'Audio & Visual',
+        description: 'Deskripsi uji coba',
+        ownerName: 'Teknologi Rekayasa Internet',
+        ownerDepartment: 'Teknologi Informasi',
+        ownerType: 'prodi',
+        totalStock: 3,
+        availableStock: 3,
+        condition: 'Baik',
+        location: 'Lab TI',
+        borrowRules: 'Aturan uji coba',
+        imageUrl: 'https://images.unsplash.com/test.jpg',
+        rentalPricePerDay: 20000,
+        createdAt: DateTime.now(),
+      );
+
+      // 1. Create
+      provider.addInventoryItem(newItem);
+      expect(provider.items.length, initialCount + 1);
+      expect(provider.items.first.id, 'test_item_99');
+
+      // 2. Update
+      final updatedItem = newItem.copyWith(name: 'Proyektor Mini Versi 2.0', rentalPricePerDay: 25000);
+      provider.updateInventoryItem(updatedItem);
+      final found = provider.items.firstWhere((it) => it.id == 'test_item_99');
+      expect(found.name, 'Proyektor Mini Versi 2.0');
+      expect(found.rentalPricePerDay, 25000);
+
+      // 3. Delete
+      provider.deleteInventoryItem('test_item_99');
+      expect(provider.items.length, initialCount);
+      expect(provider.items.any((it) => it.id == 'test_item_99'), isFalse);
+    });
+
+    test('Pricing & Payment: Loan computes cost and can be paid', () {
+      // Create a loan for an item with rental fee (Sound system: 25.000/day)
+      provider.createLoanRequest(
+        itemId: 'item_03',
+        quantity: 2,
+        startDate: DateTime.now(),
+        endDate: DateTime.now().add(const Duration(days: 3)),
+        purpose: 'Acara Musik UKM',
+      );
+
+      final loan = provider.myLoans.first;
+      expect(loan.rentalPricePerDay, 25000);
+      expect(loan.quantity, 2);
+      expect(loan.totalCost, 25000 * 2 * 3); // 150.000
+      expect(loan.paymentStatus, PaymentStatus.menungguPembayaran);
+
+      // Process payment
+      provider.processPayment(loan.id, 'QRIS');
+      final paidLoan = provider.loans.firstWhere((l) => l.id == loan.id);
+      expect(paidLoan.paymentStatus, PaymentStatus.sudahDibayar);
+      expect(paidLoan.paymentMethod, 'QRIS');
+      expect(paidLoan.paidAt, isNotNull);
+    });
+
+    test('Cancel/Delete Loan: Borrower can cancel pending loan and restore stock', () {
+      final itemBefore = provider.items.firstWhere((it) => it.id == 'item_02');
+      final stockBefore = itemBefore.availableStock;
+
+      provider.createLoanRequest(
+        itemId: 'item_02',
+        quantity: 1,
+        startDate: DateTime.now(),
+        endDate: DateTime.now().add(const Duration(days: 2)),
+        purpose: 'Uji Coba Jaringan',
+      );
+
+      final newLoan = provider.myLoans.first;
+      expect(provider.items.firstWhere((it) => it.id == 'item_02').availableStock, stockBefore - 1);
+
+      // Delete / cancel loan
+      provider.deleteLoan(newLoan.id);
+      expect(provider.loans.any((l) => l.id == newLoan.id), isFalse);
+      // Stock should be restored
+      expect(provider.items.firstWhere((it) => it.id == 'item_02').availableStock, stockBefore);
     });
   });
 }

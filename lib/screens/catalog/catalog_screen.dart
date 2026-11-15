@@ -7,6 +7,7 @@ import '../../services/app_state_provider.dart';
 import '../../widgets/inventory_card.dart';
 import '../../widgets/empty_state.dart';
 import 'item_detail_screen.dart';
+import '../inventory/add_edit_item_screen.dart';
 
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({super.key});
@@ -249,6 +250,17 @@ class _CatalogScreenState extends State<CatalogScreen> {
       appBar: AppBar(
         title: const Text('Katalog Inventaris'),
         actions: [
+          IconButton(
+            tooltip: 'Tambah Barang Baru',
+            icon: const Icon(Icons.add_circle_outline),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const AddEditItemScreen(),
+                ),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Filter Inventaris',
             icon: Stack(

@@ -84,3 +84,4 @@ class ItemImageWidget extends StatelessWidget {
     );
   }
 }
+

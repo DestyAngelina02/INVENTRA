@@ -439,7 +439,58 @@ class _LoanRequestScreenState extends State<LoanRequestScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
+
+                // ── ESTIMASI BIAYA ───────────────────────────────────────
+                if (widget.item.rentalPricePerDay > 0) ...[
+                  Builder(builder: (context) {
+                    final days = _endDate.difference(_startDate).inDays.clamp(1, 365);
+                    final total = widget.item.rentalPricePerDay * _quantity * days;
+                    final formatter = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+                    return Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.warningBg,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.warningBorder),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(Icons.calculate_outlined, size: 18, color: AppColors.warning),
+                              SizedBox(width: 8),
+                              Text('Estimasi Biaya Peminjaman',
+                                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF92400E))),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          _costRow('Harga / Unit / Hari', formatter.format(widget.item.rentalPricePerDay)),
+                          _costRow('Jumlah Unit', '$_quantity unit'),
+                          _costRow('Lama Pinjam', '$days hari'),
+                          const Divider(height: 16),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text('Total Estimasi',
+                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                              Text(formatter.format(total),
+                                  style: const TextStyle(
+                                      fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.primaryNavy)),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Pembayaran dilakukan setelah pengajuan disetujui.',
+                            style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 20),
+                ],
 
                 // Submit Button
                 CustomButton(
@@ -453,6 +504,19 @@ class _LoanRequestScreenState extends State<LoanRequestScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _costRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+          Text(value, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        ],
       ),
     );
   }

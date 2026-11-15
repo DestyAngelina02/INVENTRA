@@ -8,6 +8,7 @@ import '../../widgets/metric_card.dart';
 import '../../widgets/status_badge.dart';
 import 'admin_users_screen.dart';
 import 'admin_verification_screen.dart';
+import 'admin_loans_screen.dart';
 
 class AdminDashboardScreen extends StatelessWidget {
   const AdminDashboardScreen({super.key});
@@ -193,6 +194,20 @@ class AdminDashboardScreen extends StatelessWidget {
               subtitle: '${PolinelaUnitData.allJurusan.length} Jurusan Polinela terdaftar',
               onTap: () {
                 _showDepartmentsDialog(context);
+              },
+            ),
+            const SizedBox(height: 10),
+
+            _buildAdminMenuTile(
+              icon: Icons.receipt_long_outlined,
+              iconColor: AppColors.info,
+              title: 'Kelola Transaksi Peminjaman',
+              subtitle: '${loans.length} transaksi tercatat di sistem',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const AdminLoansScreen()),
+                );
               },
             ),
             const SizedBox(height: 24),

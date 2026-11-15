@@ -4,6 +4,7 @@ import '../../constants/app_colors.dart';
 import '../../models/user_model.dart';
 import '../../services/app_state_provider.dart';
 import '../../widgets/inventory_card.dart';
+import '../../widgets/notification_sheet.dart';
 import '../catalog/item_detail_screen.dart';
 import '../inventory/manage_inventory_screen.dart';
 
@@ -45,7 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // 1. Top Header: User avatar, greeting, ON/OFF toggle, notification bell
-                _buildHeader(context, user, appState.pendingApprovalsCount),
+                _buildHeader(context, user, appState),
                 const SizedBox(height: 16),
 
                 // 2. Hero Progress Card (matching reference design with circular gauge & action pill)
@@ -71,8 +72,9 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildHeader(BuildContext context, UserModel? user, int notificationCount) {
+  Widget _buildHeader(BuildContext context, UserModel? user, AppStateProvider appState) {
     final firstName = user != null ? user.name.split(' ').first : 'Pengguna';
+    final notificationCount = appState.pendingApprovalsCount;
 
     return Row(
       children: [
@@ -214,9 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // Bell Notification with Badge (like reference image)
         GestureDetector(
           onTap: () {
-            if (widget.onNavigateTab != null) {
-              widget.onNavigateTab!(2); // Open Peminjaman tab
-            }
+            NotificationSheet.show(context, appState);
           },
           child: Container(
             width: 40,
