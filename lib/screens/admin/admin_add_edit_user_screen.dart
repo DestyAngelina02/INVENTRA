@@ -186,6 +186,8 @@ class _AdminAddEditUserScreenState extends State<AdminAddEditUserScreen> {
                           border: Border.all(
                             color: isSel ? AppColors.primaryNavy : AppColors.borderLight,
                           ),
+
+                          
                         ),
                         child: Column(
                           children: [
